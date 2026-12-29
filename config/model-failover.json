@@ -1,0 +1,164 @@
+{
+  "mappings": [],
+  "fallback_chains": {
+    "ccs-gemini/gemini-4-neon": [
+      {
+        "provider": "00000000-0000-4000-8000-000000000008",
+        "wire_model": "ccs-gemini-2/gemini-4-neon",
+        "model": "gemini-4-neon"
+      },
+      {
+        "provider": "gpt-official",
+        "wire_model": "ccs-gpt/gpt-6.2-sol",
+        "model": "gpt-6.2-sol",
+        "transport": "oauth_pool"
+      },
+      {
+        "provider": "deepseek",
+        "wire_model": "ccs-deepseek/deepseek-v4-pro",
+        "model": "deepseek-v4-pro",
+        "effort": "high",
+        "strip_images": true
+      }
+    ],
+    "ccs-gemini/gemini-4-hydrogen": [
+      {
+        "provider": "00000000-0000-4000-8000-000000000008",
+        "wire_model": "ccs-gemini-2/gemini-4-hydrogen",
+        "model": "gemini-4-hydrogen"
+      },
+      {
+        "provider": "gpt-official",
+        "wire_model": "ccs-gpt/gpt-6.2-sol",
+        "model": "gpt-6.2-sol",
+        "transport": "oauth_pool"
+      },
+      {
+        "provider": "deepseek",
+        "wire_model": "ccs-deepseek/deepseek-v4-pro",
+        "model": "deepseek-v4-pro",
+        "effort": "high",
+        "strip_images": true
+      }
+    ],
+    "ccs-gemini-2/gemini-4-neon": [
+      {
+        "provider": "gpt-official",
+        "wire_model": "ccs-gpt/gpt-6.2-sol",
+        "model": "gpt-6.2-sol",
+        "transport": "oauth_pool"
+      },
+      {
+        "provider": "deepseek",
+        "wire_model": "ccs-deepseek/deepseek-v4-pro",
+        "model": "deepseek-v4-pro",
+        "effort": "high",
+        "strip_images": true
+      }
+    ],
+    "ccs-gemini-2/gemini-4-hydrogen": [
+      {
+        "provider": "gpt-official",
+        "wire_model": "ccs-gpt/gpt-6.2-sol",
+        "model": "gpt-6.2-sol",
+        "transport": "oauth_pool"
+      },
+      {
+        "provider": "deepseek",
+        "wire_model": "ccs-deepseek/deepseek-v4-pro",
+        "model": "deepseek-v4-pro",
+        "effort": "high",
+        "strip_images": true
+      }
+    ],
+    "ccs-gpt/gpt-6.2-sol": [
+      {
+        "provider": "deepseek",
+        "wire_model": "ccs-deepseek/deepseek-v4-pro",
+        "model": "deepseek-v4-pro",
+        "effort": "high",
+        "strip_images": true
+      }
+    ],
+    "gpt-6.2-sol": [
+      {
+        "provider": "deepseek",
+        "wire_model": "ccs-deepseek/deepseek-v4-pro",
+        "model": "deepseek-v4-pro",
+        "effort": "high",
+        "strip_images": true
+      }
+    ]
+  },
+  "desktop": {
+    "enabled": true,
+    "book_fail_fast_prefixes": ["ccs-gemini/"],
+    "targets": {
+      "gpt-6.2-astra": [
+        "low",
+        "medium",
+        "high",
+        "max",
+        "xhigh"
+      ],
+      "ccs-gemini/gemini-4-neon": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "ccs-gemini/gemini-4-hydrogen": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "ccs-gemini-2/gemini-4-neon": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "ccs-gemini-2/gemini-4-hydrogen": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "gpt-6-sol": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "gpt-6-luna": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "gpt-5.6-luna": [
+        "low",
+        "medium",
+        "high",
+        "max"
+      ],
+      "ccs-deepseek/deepseek-flash": [
+        "high"
+      ],
+      "ccs-deepseek/deepseek-v4-pro": [
+        "high"
+      ],
+      "ccs-kimi/kimi-k3": [
+        "low",
+        "max"
+      ],
+      "ccs-qwen/qwen3.8-max": [
+        "xhigh"
+      ],
+      "ccs-minimax/MiniMax-M3.1-Flash": [
+        "max"
+      ],
+      "gpt-6.2-sol": [
+        "high"
+      ]
+    },
+    "verified_at": "2026-11-27T09:12:51+08:00"
+  }
+}

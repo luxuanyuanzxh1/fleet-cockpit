@@ -1,0 +1,16 @@
+{
+  "name": "fleet-cockpit-release-checks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reproducible browser regression dependencies for Fleet Cockpit",
+  "scripts": {
+    "test": "bash scripts/test-release.sh",
+    "test:browser": "DESKTOP_ROUTE_BROWSER=1 node --test tests/check_desktop_routes.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

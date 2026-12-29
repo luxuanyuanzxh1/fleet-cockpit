@@ -1,0 +1,7 @@
+name: fleet-route-observer
+version: "1.0.0"
+description: "Local redacted API lifecycle receipts for the device cockpit."
+provides_hooks:
+  - pre_api_request
+  - post_api_request
+  - api_request_error

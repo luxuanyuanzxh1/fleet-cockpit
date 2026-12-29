@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全设备中控台</title>
+  <link rel="icon" href="/assets/icons/cockpit.png" />
+  <link rel="stylesheet" href="/styles.css?v=72" />
+  <link rel="stylesheet" href="/route_verification.css?v=1" />
+  <script defer src="/vendor/lucide.min.js"></script>
+  <script defer src="/vendor/echarts.min.js"></script>
+  <script defer src="/vendor/cytoscape.min.js"></script>
+  <script defer src="/vendor/lightweight-charts.standalone.production.js"></script>
+  <script defer src="/particle_flow.js?v=28"></script>
+  <script defer src="/cyto_topology.js?v=4"></script>
+  <script defer src="/tv_telemetry.js?v=1"></script>
+  <script defer src="/model_evaluation.js?v=7"></script>
+  <script defer src="/model_studio.js?v=9"></script>
+  <script defer src="/benchmark_board.js?v=1"></script>
+  <script defer src="/route_verification.js?v=3"></script>
+  <script defer src="/monitor.js?v=4"></script>
+  <script defer src="/dispatch_center.js?v=4"></script>
+  <script defer src="/data_hub.js?v=4"></script>
+  <script defer src="/fleet_charts.js?v=14"></script>
+  <script defer src="/visual_hub.js?v=10"></script>
+  <script defer src="/v2/ops.js"></script>
+  <script defer src="/v2/routes.js?v=1229b"></script>
+  <script defer src="/personal_assistant_panel.js?v=2"></script>
+  <script defer src="/app.js?v=95"></script>
+</head>
+<body>
+  <!-- Magpie v7 Shell: Full-height macOS Sidebar + Clean Main Pane -->
+  <div class="ccs-shell" id="app-shell">
+    <aside class="ccs-sidebar" id="sidebar" aria-label="主导航">
+      <div class="ccs-brand-row" id="sidebar-drag-handle">
+        <div class="ccs-brand">
+          <img class="ccs-brand-logo" src="/assets/icons/cockpit.png" alt="" onerror="this.style.display='none'" />
+          <span class="ccs-brand-name">全设备中控台</span>
+        </div>
+        <button id="btn-sidebar-toggle" class="ccs-icon-btn" title="收起或展开侧栏" aria-label="收起侧栏">
+          <i data-lucide="chevrons-left"></i>
+        </button>
+      </div>
+
+      <div class="ccs-sidebar-scroll">
+        <div class="ccs-nav-section">运行</div>
+        <button class="ccs-nav-item active" data-tab="overview" data-domain="hub" title="双机总览、服务巡检与数据中台">
+          <i data-lucide="layout-grid"></i>
+          <span class="ccs-nav-label">运行总览</span>
+          <span class="ccs-nav-pill" id="nav-alerts-count"></span>
+        </button>
+        <button class="ccs-nav-item" data-tab="fleet" data-domain="fleet" title="双机硬件与风扇、Tailscale 与防休眠">
+          <i data-lucide="wifi"></i>
+          <span class="ccs-nav-label">设备与网络</span>
+          <span class="ccs-nav-meta mono" id="nav-net-speed"></span>
+        </button>
+        <button class="ccs-nav-item" data-tab="gw-providers" data-domain="gateway" title="模型路由、请求与异常、用量与费用、评测与容灾">
+          <i data-lucide="route"></i>
+          <span class="ccs-nav-label">模型网关</span>
+          <span class="ccs-nav-meta mono" id="nav-today-cost"></span>
+          <span id="nav-ccs-count" hidden></span>
+        </button>
+        <button class="ccs-nav-item" data-tab="agents" data-domain="agents" title="智能体、个人助理、自动化、MCP 与技能库">
+          <i data-lucide="bot"></i>
+          <span class="ccs-nav-label">任务与智能体</span>
+          <span class="ccs-nav-pill" id="nav-jobs-count"></span>
+          <span id="nav-rsi-count" hidden></span>
+          <span id="nav-mcp-count" hidden></span>
+          <span id="nav-skill-count" hidden></span>
+        </button>
+
+        <div class="ccs-nav-section">管理</div>
+        <button class="ccs-nav-item" data-tab="billing-ledger" data-domain="assets" title="付费与记账、登录与会话、Bitwarden 密码库与验证码接管">
+          <i data-lucide="wallet"></i>
+          <span class="ccs-nav-label">资产与凭据</span>
+          <span class="ccs-nav-pill" id="nav-billing-alerts"></span>
+          <span id="nav-login-count" hidden></span>
+          <span id="nav-bw-state" hidden></span>
+          <span id="nav-otp-state" hidden></span>
+        </button>
+        <button class="ccs-nav-item" data-tab="projects" data-domain="projects" title="本机项目与端口占用图">
+          <i data-lucide="folder"></i>
+          <span class="ccs-nav-label">项目与端口</span>
+        </button>
+      </div>
+
+      <!-- Bottom Live Telemetry & Utility Strip (Magpie Sidebar Footer Style) -->
+      <div class="ccs-sidebar-footer">
+        <div class="ccs-footer-status">
+          <span class="dot" id="sse-dot" title="正在连接实时推送"></span>
+          <span class="ccs-nav-label mono" id="tick-hosts">等待读数</span>
+          <span class="ccs-nav-meta mono" id="health-score-val"></span>
+        </div>
+        <div class="ccs-footer-tools">
+          <button id="btn-sleepless-quick" class="ccs-chip-btn" title="切换防休眠会话">
+            <i data-lucide="moon"></i>
+            <span id="sleepless-top-label">防休眠</span>
+          </button>
+          <div class="ccs-footer-icons">
+            <button id="btn-cmdk" class="ccs-icon-btn" title="快速搜索 (⌘K)" aria-label="快速搜索"><i data-lucide="search"></i></button>
+            <button id="btn-refresh" class="ccs-icon-btn" title="立即刷新" aria-label="刷新"><i data-lucide="refresh-cw"></i></button>
+            <button id="btn-theme" class="ccs-icon-btn" title="切换浅色/深色主题" aria-label="主题"><i data-lucide="sun-moon"></i></button>
+            <button id="btn-guide" class="ccs-icon-btn" title="使用说明" aria-label="帮助"><i data-lucide="help-circle"></i></button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <div class="ccs-main-wrap">
+      <main class="ccs-main" id="main-content" tabindex="-1">
+        <div class="loading-state" id="initial-loading">
+          <i data-lucide="loader-circle" class="spin"></i>
+          <span>正在加载总控台实时数据…</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="移动端导航">
+    <button type="button" class="mnav-item active" data-tab="overview" data-domain="hub"><i data-lucide="layout-grid"></i><span>总览</span></button>
+    <button type="button" class="mnav-item" data-tab="fleet" data-domain="fleet"><i data-lucide="wifi"></i><span>设备</span></button>
+    <button type="button" class="mnav-item" data-tab="agents" data-domain="agents"><i data-lucide="workflow"></i><span>任务</span></button>
+    <button type="button" class="mnav-item" data-tab="gw-providers" data-domain="gateway"><i data-lucide="route"></i><span>网关</span></button>
+    <button type="button" class="mnav-item" id="btn-mobile-more" aria-label="更多入口" aria-controls="mobile-more-sheet" aria-expanded="false"><i data-lucide="ellipsis"></i><span>更多</span></button>
+  </nav>
+  <div class="mobile-more-sheet hidden" id="mobile-more-sheet" role="dialog" aria-label="更多入口">
+    <div class="mobile-more-card">
+      <div class="mobile-more-group">
+        <div class="mobile-more-title">常用入口</div>
+        <div class="mobile-more-grid">
+          <button type="button" class="mobile-more-btn" id="btn-mobile-search"><i data-lucide="search"></i><span>搜索服务</span></button>
+          <button type="button" class="mobile-more-btn" id="btn-mobile-assistant"><i data-lucide="bot"></i><span>个人助理</span></button>
+        </div>
+      </div>
+      <div class="mobile-more-group">
+        <div class="mobile-more-title">资产与凭据</div>
+        <div class="mobile-more-grid">
+          <button type="button" class="mobile-more-btn" data-more-tab="billing-ledger"><i data-lucide="wallet"></i><span>付费与记账</span></button>
+          <button type="button" class="mobile-more-btn" data-more-tab="login-hub"><i data-lucide="key-round"></i><span>登录与会话</span></button>
+          <button type="button" class="mobile-more-btn" data-more-tab="bitwarden"><i data-lucide="shield-check"></i><span>密码库</span></button>
+          <button type="button" class="mobile-more-btn" data-more-tab="otp"><i data-lucide="message-square-code"></i><span>验证码接管</span></button>
+        </div>
+      </div>
+      <div class="mobile-more-group">
+        <div class="mobile-more-title">运维与清理</div>
+        <div class="mobile-more-grid">
+          <button type="button" class="mobile-more-btn" data-more-tab="projects"><i data-lucide="folder"></i><span>项目与端口</span></button>
+          <button type="button" class="mobile-more-btn" data-more-tab="cleanup"><i data-lucide="trash-2"></i><span>清理与回收</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified Slide-over Inspector Drawer -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="drawer hidden" id="inspector-drawer" aria-label="详情抽屉">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <span class="drawer-kicker" id="drawer-kicker">详情</span>
+        <h2 class="drawer-title" id="drawer-title">详情</h2>
+      </div>
+      <div class="drawer-header-actions">
+        <button class="ccs-icon-btn" id="btn-drawer-expand" title="宽屏"><i data-lucide="maximize-2"></i></button>
+        <button class="ccs-icon-btn" id="btn-drawer-close" title="关闭 (Esc)"><i data-lucide="x"></i></button>
+      </div>
+    </div>
+    <div class="drawer-tabs" id="drawer-tabs">
+      <button class="dtab active" data-dtab="overview">概览与流程</button>
+      <button class="dtab" data-dtab="logs">实时日志</button>
+      <button class="dtab" data-dtab="actions">操控</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Global Cmd+K Modal -->
+  <div class="modal-backdrop hidden" id="cmdk-modal">
+    <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="快速搜索">
+      <div class="cmdk-input-row">
+        <i data-lucide="search"></i>
+        <input id="cmdk-input" type="text" enterkeyhint="search" autocomplete="off" aria-controls="cmdk-results" aria-label="搜索设备、供应商、定时任务、项目或快捷操作" placeholder="搜索页面、服务或端口，如「额度」「21004」…" />
+        <kbd>ESC</kbd>
+        <button type="button" class="ccs-icon-btn" id="btn-cmdk-close" aria-label="关闭搜索"><i data-lucide="x"></i></button>
+      </div>
+      <div class="cmdk-results" id="cmdk-results"></div>
+      <div class="cmdk-help">↑ ↓ 选择　回车打开　Esc 关闭</div>
+    </div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div class="modal-backdrop hidden" id="guide-modal">
+    <div class="guide-dialog" role="dialog" aria-modal="true" aria-label="使用说明">
+      <div class="guide-head">
+        <div style="display:flex;align-items:center;gap:8px">
+          <i data-lucide="compass" style="width:17px;height:17px;color:var(--action-bg)"></i>
+          <h2 class="guide-title">全设备中控台 · 快速上手</h2>
+        </div>
+        <button class="ccs-icon-btn" id="btn-guide-close" title="关闭"><i data-lucide="x"></i></button>
+      </div>
+      <div class="guide-body" id="guide-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <!-- Magpie Dual-Column Searchable Provider/Model Picker -->
+  <div class="mp-picker-backdrop hidden" id="mp-picker-modal">
+    <div class="mp-picker-dialog" role="dialog" aria-modal="true" aria-label="快捷切换供应商与路由组">
+      <div class="mp-picker-search">
+        <i data-lucide="search" style="width:16px;height:16px;color:var(--text-3)"></i>
+        <input id="mp-picker-input" type="text" autocomplete="off" aria-label="搜索供应商、模型或路由组" placeholder="搜索供应商、模型或路由组…" />
+        <kbd>ESC</kbd>
+      </div>
+      <div class="mp-picker-split">
+        <div class="mp-vendor-rail" id="mp-picker-rail"></div>
+        <div class="mp-picker-list" id="mp-picker-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Topology Add/Manage Node Modal -->
+  <div class="modal-backdrop hidden" id="topo-add-modal">
+    <div class="topo-modal-dialog" role="dialog" aria-modal="true" aria-label="接入新数据源或节点">
+      <div class="guide-head">
+        <div style="display:flex;align-items:center;gap:8px">
+          <i data-lucide="plus-circle" style="width:17px;height:17px;color:var(--direct-fill)"></i>
+          <h2 class="guide-title" id="topo-add-title">接入新数据源 / 节点</h2>
+        </div>
+        <button class="ccs-icon-btn" id="btn-topo-add-close" title="关闭"><i data-lucide="x"></i></button>
+      </div>
+      <div class="guide-body" id="topo-add-body"></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全设备中控台 · 运行总览</title>
+  <link rel="stylesheet" href="/v2/styles.css?v=1229" />
+  <script defer src="/vendor/lucide.min.js"></script>
+  <script defer src="/v2/routes.js?v=1229b"></script>
+  <script defer src="/v2/ops.js"></script>
+  <script defer src="/v2/views.js?v=1229d"></script>
+  <script defer src="/v2/app.js?v=1229"></script>
+</head>
+<body>
+  <header class="v2-topbar" role="banner">
+    <div class="v2-brand">
+      <span class="v2-dot" id="v2-stream-dot" data-state="pending" aria-hidden="true"></span>
+      <div class="v2-brand-text">
+        <h1 class="v2-title">运行总览</h1>
+        <p class="v2-subtitle" id="v2-meta">正在连接双机状态…</p>
+      </div>
+    </div>
+    <nav class="v2-actions" aria-label="顶部操作">
+      <button type="button" class="v2-btn" id="v2-btn-cmdk" aria-label="快速搜索"><i data-lucide="search" class="v2-ico" aria-hidden="true"></i><span>搜索</span></button>
+      <a class="v2-btn" id="v2-link-classic" href="/"><i data-lucide="layout-dashboard" class="v2-ico" aria-hidden="true"></i><span>经典入口</span></a>
+      <button type="button" class="v2-btn" id="v2-btn-theme" aria-label="切换深浅主题" aria-pressed="false"><i data-lucide="sun-moon" class="v2-ico" aria-hidden="true"></i><span id="v2-theme-label">深色</span></button>
+      <button type="button" class="v2-btn primary" id="v2-btn-resync"><i data-lucide="refresh-cw" class="v2-ico" aria-hidden="true"></i><span>同步</span></button>
+    </nav>
+  </header>
+
+  <div class="v2-shell">
+    <aside class="v2-sidebar" id="v2-sidebar" aria-label="主导航">
+      <nav class="v2-nav-list" id="v2-nav-primary">
+        <button type="button" class="v2-nav-item active" data-v2-domain="overview" data-v2-tab="overview"><em>01</em><span>总览</span></button>
+        <button type="button" class="v2-nav-item" data-v2-domain="devices" data-v2-tab="fleet"><em>02</em><span>设备</span></button>
+        <button type="button" class="v2-nav-item" data-v2-domain="tasks" data-v2-tab="agents"><em>03</em><span>任务</span></button>
+        <button type="button" class="v2-nav-item" data-v2-domain="gateway" data-v2-tab="gw-providers"><em>04</em><span>网关</span></button>
+        <button type="button" class="v2-nav-item" data-v2-domain="assets" data-v2-tab="billing-ledger"><em>05</em><span>资产</span></button>
+        <button type="button" class="v2-nav-item" data-v2-domain="ops" data-v2-tab="projects"><em>06</em><span>运维</span></button>
+      </nav>
+      <div class="v2-sidefoot" id="v2-sleepless-badge">合盖防休眠：待读取</div>
+    </aside>
+
+    <div class="v2-workspace">
+      <nav class="v2-subbar" id="v2-subbar" aria-label="子页签" hidden></nav>
+
+      <main class="v2-layout" id="v2-main" tabindex="-1">
+        <section class="v2-primary" id="v2-overview-pane" aria-label="双机状态与事件">
+      <section class="v2-block" aria-label="设备负载">
+        <div class="v2-section-head">
+          <h2><i data-lucide="cpu" class="v2-ico" aria-hidden="true"></i><span>设备负载</span></h2>
+          <span class="v2-muted" id="v2-history-health">正在采集</span>
+        </div>
+        <div class="v2-machine-head" aria-hidden="true">
+          <span>设备</span>
+          <span>处理器</span>
+          <span>内存</span>
+          <span>温度 / 网络</span>
+          <span class="v2-col-end">操作</span>
+        </div>
+        <div class="v2-devices" id="v2-devices"></div>
+      </section>
+
+      <section class="v2-block" aria-label="异常与待关注">
+        <div class="v2-section-head">
+          <h2><i data-lucide="alert-triangle" class="v2-ico" aria-hidden="true"></i><span>异常与待关注</span></h2>
+          <span class="v2-muted" id="v2-incidents-count">待采集</span>
+        </div>
+        <div class="v2-incident-list" id="v2-incidents"></div>
+      </section>
+
+      <section class="v2-block" aria-label="任务与网关">
+        <div class="v2-section-head">
+          <h2><i data-lucide="activity" class="v2-ico" aria-hidden="true"></i><span>任务与网关</span></h2>
+          <span class="v2-muted" id="v2-activity-time">待采集</span>
+        </div>
+        <div class="v2-kpi-strip" id="v2-kpis"></div>
+        <div class="v2-timeline" id="v2-timeline"></div>
+      </section>
+    </section>
+
+    <section class="v2-primary v2-route-pane" id="v2-route-pane" aria-label="当前业务页面" hidden></section>
+
+    <aside class="v2-inspector" id="v2-inspector" aria-label="事件与设备详情">
+      <div class="v2-inspector-head">
+        <button type="button" class="v2-btn v2-mobile-back" id="v2-btn-back" hidden><i data-lucide="arrow-left" class="v2-ico" aria-hidden="true"></i><span>返回总览</span></button>
+        <h2 id="v2-inspector-title">待审批与最近操作</h2>
+      </div>
+      <div id="v2-inspector-body" class="v2-inspector-body"></div>
+    </aside>
+      </main>
+    </div>
+  </div>
+
+  <nav class="v2-phonebar" id="v2-phonebar" aria-label="手机底部导航">
+    <button type="button" class="v2-phone-btn active" data-v2-domain="overview" data-v2-tab="overview"><i data-lucide="layout-grid" class="v2-ico" aria-hidden="true"></i><span>总览</span></button>
+    <button type="button" class="v2-phone-btn" data-v2-domain="devices" data-v2-tab="fleet"><i data-lucide="laptop" class="v2-ico" aria-hidden="true"></i><span>设备</span></button>
+    <button type="button" class="v2-phone-btn" data-v2-domain="tasks" data-v2-tab="agents"><i data-lucide="workflow" class="v2-ico" aria-hidden="true"></i><span>任务</span></button>
+    <button type="button" class="v2-phone-btn" data-v2-domain="gateway" data-v2-tab="gw-providers"><i data-lucide="route" class="v2-ico" aria-hidden="true"></i><span>网关</span></button>
+    <button type="button" class="v2-phone-btn" id="v2-btn-more" aria-label="更多入口"><i data-lucide="ellipsis" class="v2-ico" aria-hidden="true"></i><span>更多</span></button>
+  </nav>
+
+  <div class="v2-sheet" id="v2-more-sheet" role="dialog" aria-label="更多入口" hidden>
+    <div class="v2-sheet-card">
+      <div class="v2-sheet-head">
+        <strong>资产、运维与清理</strong>
+        <button type="button" class="v2-btn v2-btn-sm" id="v2-btn-more-close">关闭</button>
+      </div>
+      <div class="v2-sheet-grid">
+        <button type="button" class="v2-sheet-btn" data-v2-tab="billing-ledger"><i data-lucide="wallet" class="v2-ico" aria-hidden="true"></i><span>付费与记账</span></button>
+        <button type="button" class="v2-sheet-btn" data-v2-tab="login-hub"><i data-lucide="key-round" class="v2-ico" aria-hidden="true"></i><span>登录与会话</span></button>
+        <button type="button" class="v2-sheet-btn" data-v2-tab="bitwarden"><i data-lucide="shield-check" class="v2-ico" aria-hidden="true"></i><span>密码库</span></button>
+        <button type="button" class="v2-sheet-btn" data-v2-tab="otp"><i data-lucide="message-square-code" class="v2-ico" aria-hidden="true"></i><span>验证码接管</span></button>
+        <button type="button" class="v2-sheet-btn" data-v2-tab="projects"><i data-lucide="folder" class="v2-ico" aria-hidden="true"></i><span>项目与端口</span></button>
+        <button type="button" class="v2-sheet-btn" data-v2-tab="cleanup"><i data-lucide="trash-2" class="v2-ico" aria-hidden="true"></i><span>清理与回收</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="v2-modal" id="v2-cmdk-modal" hidden>
+    <div class="v2-modal-card" role="dialog" aria-label="快速搜索">
+      <div class="v2-modal-head">
+        <input type="search" id="v2-cmdk-input" class="v2-cmdk-input" aria-label="搜索设备、供应商、定时任务、项目或快捷操作" placeholder="输入页面名称或关键词，回车直达，Esc 关闭…" autocomplete="off" />
+      </div>
+      <div class="v2-cmdk-list" id="v2-cmdk-results"></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全设备中控台 · 菜单栏</title>
+  <script src="/v2/routes.js?v=1229"></script>
+  <script defer src="/v2/ops.js"></script>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --bg-sub: #eceef2;
+      --bg-card: #ffffff;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-1: #0f172a;
+      --text-2: #475569;
+      --text-3: #64748b;
+      --orange: #d97706;
+      --blue: #2563eb;
+      --blue-bg: rgba(37, 99, 235, 0.10);
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.12);
+      --rose: #dc2626;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      --mono: "SF Mono", ui-monospace, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --bg-sub: #1c1f26;
+        --bg-card: #171920;
+        --border: rgba(255, 255, 255, 0.085);
+        --border-strong: rgba(255, 255, 255, 0.15);
+        --text-1: #f1f5f9;
+        --text-2: #94a3b8;
+        --text-3: #64748b;
+        --orange: #f59e0b;
+        --blue: #60a5fa;
+        --blue-bg: rgba(96, 165, 250, 0.16);
+        --green: #34d399;
+        --green-bg: rgba(52, 211, 153, 0.16);
+        --rose: #f87171;
+        --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.25);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body {
+      font-family: var(--font); font-size: 12.5px; color: var(--text-1); background: var(--bg);
+      -webkit-font-smoothing: antialiased; user-select: none; overflow-x: hidden;
+    }
+    .pop { display: flex; flex-direction: column; height: 100vh; }
+    .pop-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--bg-card);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; letter-spacing: 0; }
+    .brand-dot-ring {
+      width: 19px; height: 19px; border-radius: 5px; flex-shrink: 0;
+      background: url('/assets/icons/cockpit.png') center/contain no-repeat;
+    }
+    .head-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text-2); cursor: pointer; font-size: 12px;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .icon-btn:hover { background: var(--bg-sub); color: var(--text-1); border-color: var(--border-strong); }
+    .icon-btn:disabled { opacity: 0.5; cursor: default; }
+    .pop-seg-wrap { padding: 8px 12px 0; }
+    .pop-seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+      padding: 3px; border-radius: 8px; background: var(--bg-sub); border: 1px solid var(--border);
+    }
+    .pop-seg-btn {
+      border: 0; background: transparent; color: var(--text-2); font-size: 11.5px; font-weight: 500;
+      height: 26px; border-radius: 6px; cursor: pointer;
+      transition: background 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, box-shadow 0.2s ease, transform 0.14s ease;
+    }
+    .pop-seg-btn:active { transform: scale(0.97); }
+    .pop-seg-btn.active {
+      background: var(--bg-card); color: var(--text-1); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .pop-pane {
+      display: flex; flex-direction: column; gap: 9px;
+      animation: popPaneIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes popPaneIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pop-pane[hidden] { display: none !important; }
+    .mp-agent-list { display: flex; flex-direction: column; }
+    .mp-ag-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 0; border-bottom: 1px solid var(--border);
+    }
+    .mp-ag-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .mp-ag-row:first-child { padding-top: 0; }
+    .mp-ag-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .mp-ag-left img { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; }
+    .mp-ag-name { font-weight: 600; font-size: 12px; white-space: nowrap; }
+    .mp-ag-sel {
+      appearance: none; -webkit-appearance: none;
+      width: 158px; height: 27px; padding: 0 24px 0 9px; border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center;
+      color: var(--text-1); font-size: 11.5px; font-weight: 500; cursor: pointer;
+    }
+    .prof-strip { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .prof-btn {
+      border: 1px solid var(--border); background: var(--bg-sub); color: var(--text-1);
+      border-radius: 999px; padding: 3px 9px; font-size: 11px; cursor: pointer;
+    }
+    .prof-btn.active { background: var(--text-1); color: var(--bg); border-color: var(--text-1); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 999px; background: var(--green-bg); color: var(--green);
+    }
+    .pop-body { flex: 1; overflow-y: auto; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 9px; }
+    .card {
+      border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card);
+      padding: 10px 12px; box-shadow: var(--shadow-card);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; margin-bottom: 6px; }
+    .card-title { font-size: 12px; font-weight: 600; color: var(--text-1); display: inline-flex; align-items: center; gap: 6px; line-height: 1.2; }
+    .muted { font-size: 11px; color: var(--text-3); }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    /* Sleepless 1:1 style */
+    .sl-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 9px 0 10px; }
+    .sl-pill {
+      display: inline-flex; align-items: center; justify-content: center; height: 26px;
+      border: 1px solid var(--border); background: var(--bg-sub); color: var(--text-1);
+      border-radius: 6px; padding: 0; font-size: 11px; font-weight: 500; cursor: pointer; line-height: 1;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .sl-pill:hover { border-color: var(--blue); color: var(--blue); }
+    .sl-pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .sl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; padding: 6px 0; border-top: 1px solid var(--border); }
+    .sl-row-name { font-size: 12px; color: var(--text-1); line-height: 1.25; }
+    .sl-row-note { font-size: 10px; color: var(--text-2); line-height: 1.35; margin-top: 2px; }
+    .sl-session-row { border-top: 0; margin-top: 5px; }
+    .sl-floor { width: 92px; margin: 0; flex-shrink: 0; accent-color: #23776b; }
+    .sleep-switch {
+      --switch-travel: 0px;
+      appearance: none; -webkit-appearance: none;
+      box-sizing: border-box; position: relative; display: inline-block;
+      flex: 0 0 38px; width: 38px; height: 22px; padding: 0;
+      border: 1px solid rgba(125, 134, 150, .24); border-radius: 999px;
+      background: rgba(125, 134, 150, .32); cursor: pointer;
+      transition: background-color .13s ease, border-color .13s ease;
+    }
+    .sleep-switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 16px; height: 16px; border-radius: 50%; background: #fafcfb;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .22);
+      transform: translateX(var(--switch-travel));
+      transition: transform .13s cubic-bezier(.2, .8, .2, 1);
+    }
+    .sleep-switch.on { --switch-travel: 16px; background: #23776b; border-color: #23776b; }
+    .sleep-switch:active:not(:disabled)::after { transform: translateX(var(--switch-travel)) scale(.86); }
+    .sleep-switch:focus-visible { outline: 2px solid #5ba599; outline-offset: 3px; }
+    .sleep-switch:disabled { cursor: default; opacity: .65; }
+    @media (prefers-reduced-motion: reduce) {
+      .sleep-switch, .sleep-switch::after { transition: none; }
+    }
+    .btn:active:not(:disabled), .sl-pill:active:not(:disabled), .prof-btn:active:not(:disabled) { filter: brightness(.87); }
+    /* Magpie Quick Bar */
+    .app-seg { display: flex; gap: 3px; background: var(--bg-sub); padding: 3px; border-radius: 7px; margin-bottom: 8px; }
+    .app-btn {
+      flex: 1; border: none; background: transparent; color: var(--text-2);
+      font-size: 11px; font-weight: 500; padding: 4px 0; border-radius: 5px; cursor: pointer;
+    }
+    .app-btn.active { background: var(--bg-card); color: var(--text-1); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .prov-list { display: flex; flex-direction: column; gap: 5px; max-height: 152px; overflow-y: auto; }
+    .prov-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 7px 9px;
+      border-radius: 7px; border: 1px solid var(--border); cursor: pointer; background: var(--bg-card);
+    }
+    .prov-row:hover { background: var(--bg-sub); }
+    .prov-row.cur { border-color: var(--blue); background: var(--blue-bg); }
+    .prov-name { font-weight: 600; font-size: 12px; }
+    .prov-tag { font-size: 10.5px; color: var(--blue); font-weight: 600; }
+    /* Metrics strip */
+    .hw-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .hw-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 10px; text-align: left; cursor: pointer; color: inherit; font: inherit;
+      box-shadow: var(--shadow-card); transition: border-color 0.15s;
+    }
+    .hw-card:hover { border-color: var(--blue); }
+    .hw-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 6px; }
+    .hw-name { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 11.5px; }
+    .hw-name img { width: 14px; height: 14px; object-fit: contain; }
+    .hw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .hw-dot.off { background: #ef4444; }
+    .hw-meter { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--text-2); margin-bottom: 4px; }
+    .hw-meter:last-child { margin-bottom: 0; }
+    .hw-bar { flex: 1; height: 5px; border-radius: 99px; background: var(--bg-sub); overflow: hidden; }
+    .hw-fill { height: 100%; border-radius: 99px; background: var(--blue); transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease; will-change: width; }
+    .hw-fill.mem { background: #10b981; }
+    .hw-fill.warn { background: #f59e0b; }
+    .hw-fill.hot { background: #ef4444; }
+    .hw-sub { font-size: 10px; color: var(--text-3); margin-top: 5px; display: flex; justify-content: space-between; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .stat-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 8px; cursor: pointer; color: inherit; font: inherit; text-align: left;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    #p-services[data-tone="warn"] { color: var(--orange); }
+    #p-services[data-tone="bad"] { color: var(--rose); }
+    #p-services[data-tone="ok"] { color: var(--green); }
+    .hw-dot.pending { background: var(--text-3); }
+    .fan-controls { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .fan-controls summary { color: var(--text-2); font-size: 11px; cursor: pointer; padding: 3px 0; }
+    .stat-box:hover { border-color: var(--blue); transform: translateY(-1px); box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08); }
+    .stat-box:active { transform: translateY(0) scale(0.985); }
+    .stat-k { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-3); white-space: nowrap; }
+    .stat-k img { width: 12px; height: 12px; object-fit: contain; border-radius: 3px; flex-shrink: 0; }
+    .stat-v { display: block; font-size: 12px; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .quick-nav-grid .quick-nav-btn.route-check { grid-column:1/-1; }
+    .quick-nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .quick-nav-btn {
+      display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-1);
+      font-size: 11px; font-weight: 500; cursor: pointer; transition: border-color 0.14s, background 0.14s;
+    }
+    .quick-nav-btn:hover { border-color: var(--blue); background: var(--bg-card); }
+    .quick-nav-btn img { width: 14px; height: 14px; border-radius: 3px; object-fit: contain; flex-shrink: 0; }
+    .otp-code-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 7px; background: var(--bg-sub); margin-top: 4px; }
+    .otp-code-val { font-size: 16px; font-weight: 700; letter-spacing: 0; color: var(--blue); }
+    .nq-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .nq-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .nq-tag { font-size: 10px; padding: 2px 6px; border-radius: 5px; background: var(--bg-sub); color: var(--text-2); }
+    .alert-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 10px; border-radius: 8px; background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.32); color: var(--text-1); font-size: 11px; cursor: pointer;
+    }
+    .pop-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 9px 12px; border-top: 1px solid var(--border); background: var(--bg-card);
+    }
+    .pop-status-bar {
+      padding: 4px 12px 6px; font-size: 10.5px; color: var(--text-3);
+      background: var(--bg-card); border-top: 1px solid var(--border);
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-1);
+      border-radius: 6px; padding: 5px 10px; font-size: 11.5px; font-weight: 500; cursor: pointer;
+    }
+    .btn:hover { background: var(--bg-sub); }
+    .btn.primary { background: var(--text-1); color: var(--bg); border-color: var(--text-1); }
+    .btn.danger { color: var(--rose); border-color: transparent; background: transparent; }
+    .btn.danger:hover { background: rgba(220,38,38,0.1); }
+  </style>
+</head>
+<body>
+  <div class="pop">
+    <div class="pop-head">
+      <div class="brand">
+        <span class="brand-dot-ring" aria-hidden="true"></span>
+        <span>全设备中控台</span>
+      </div>
+      <div class="head-right">
+        <span class="pill mono" id="p-health">加载中…</span>
+        <button class="icon-btn" id="btn-menu-refresh" onclick="refreshMenu()" title="刷新状态" aria-label="刷新状态">↻</button>
+      </div>
+    </div>
+    <div class="pop-seg-wrap">
+      <div class="pop-seg" role="tablist" aria-label="菜单栏视图">
+        <button type="button" class="pop-seg-btn active" data-pop-tab="quick" role="tab" aria-selected="true">快控总览</button>
+        <button type="button" class="pop-seg-btn" data-pop-tab="sleep" role="tab" aria-selected="false">防休眠</button>
+        <button type="button" class="pop-seg-btn" data-pop-tab="route" role="tab" aria-selected="false">切线与直达</button>
+      </div>
+    </div>
+    <div class="pop-body">
+      <!-- Alert Strip (shown only when alerts > 0) -->
+      <button class="alert-strip" id="p-alert-strip" type="button" onclick="nav('overview')" hidden>
+        <span id="p-alert-text">有待处理异常</span>
+        <span class="mono" style="color:var(--orange);font-weight:600">查看 ↗</span>
+      </button>
+
+      <!-- Dual-Mac Visual Hardware Bars -->
+      <div class="hw-grid">
+        <button class="hw-card" type="button" onclick="nav('fleet')">
+          <div class="hw-top">
+            <span class="hw-name"><img src="/assets/icons/macbook.png" alt="" />MacBook</span>
+            <span class="hw-dot pending" id="p-book-dot"></span>
+          </div>
+          <div class="hw-meter"><span>CPU</span><div class="hw-bar"><div class="hw-fill" id="p-book-cpu-bar" style="width:0%"></div></div><span class="mono" id="p-book-cpu-v">--%</span></div>
+          <div class="hw-meter"><span>内存</span><div class="hw-bar"><div class="hw-fill mem" id="p-book-mem-bar" style="width:0%"></div></div><span class="mono" id="p-book-mem-v">--%</span></div>
+          <div class="hw-sub mono"><span id="p-book-fan">风扇 --%</span><span id="p-book-net">↓-- ↑--</span><span id="p-book-temp">--°C</span></div>
+        </button>
+        <button class="hw-card" type="button" onclick="nav('fleet')">
+          <div class="hw-top">
+            <span class="hw-name"><img src="/assets/icons/macmini.png" alt="" />Mac mini</span>
+            <span class="hw-dot pending" id="p-mini-dot"></span>
+          </div>
+          <div class="hw-meter"><span>CPU</span><div class="hw-bar"><div class="hw-fill" id="p-mini-cpu-bar" style="width:0%"></div></div><span class="mono" id="p-mini-cpu-v">--%</span></div>
+          <div class="hw-meter"><span>内存</span><div class="hw-bar"><div class="hw-fill mem" id="p-mini-mem-bar" style="width:0%"></div></div><span class="mono" id="p-mini-mem-v">--%</span></div>
+          <div class="hw-sub mono"><span id="p-mini-fan">风扇 --%</span><span id="p-mini-temp">--°C</span></div>
+        </button>
+      </div>
+
+      <!-- Pane 1: Quick Overview -->
+      <div class="pop-pane" data-pop-pane="quick">
+        <div class="stat-grid">
+          <button class="stat-box" type="button" onclick="nav('workbenches')" title="查看服务巡检，每 15 分钟采样"><span class="stat-k"><img src="/assets/icons/shield.png" alt="" />服务巡检</span><span class="stat-v" id="p-services">待核验</span></button>
+          <button class="stat-box" type="button" onclick="nav('gw-usage')"><span class="stat-k"><img src="/assets/icons/magpie.png" alt="" />今日费用</span><span class="stat-v mono" id="p-cost">—</span></button>
+          <button class="stat-box" type="button" onclick="nav('overview')"><span class="stat-k"><img src="/assets/icons/clock.png" alt="" />总览提醒</span><span class="stat-v mono" id="p-alerts">—</span></button>
+          <button class="stat-box" type="button" onclick="postNative('mini-fan')"><span class="stat-k"><img src="/assets/icons/macmini.png" alt="" />Mini 风扇</span><span class="stat-v mono" id="p-fan-btn">速控</span></button>
+        </div>
+
+        <div class="card" id="p-nq-card">
+          <div class="nq-banner">
+            <div>
+              <div class="card-title">夜间静音</div>
+              <div class="muted" id="p-nq-sub">正在读取设置…</div>
+            </div>
+            <button class="sleep-switch" id="p-nq-sw" aria-label="夜间静音模式" aria-pressed="false" disabled></button>
+          </div>
+          <div class="nq-tags mono" id="p-nq-tags"></div>
+          <details class="fan-controls">
+          <summary>双机风扇控制</summary>
+          <div style="display:flex;gap:5px;margin-top:8px">
+            <button class="btn" type="button" data-pop-fan-both="auto_curve" style="flex:1;padding:4px 6px;font-size:11px">双机全自动</button>
+            <button class="btn" type="button" data-pop-fan-both="full_speed" style="flex:1;padding:4px 6px;font-size:11px">双机全速</button>
+            <button class="btn" type="button" data-pop-fan-both="system" style="flex:1;padding:4px 6px;font-size:11px">系统自动</button>
+          </div>
+          </details>
+        </div>
+
+        <div class="card" id="p-otp-card">
+          <div class="card-head" style="margin-bottom:4px">
+            <div class="card-title" onclick="nav('otp')" style="cursor:pointer">验证码接管</div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="muted mono" id="p-otp-state">待核验</span>
+              <button class="btn" id="p-otp-takeover-btn" style="padding:2px 7px;font-size:10.5px" hidden>接管旧版</button>
+            </div>
+          </div>
+          <div class="otp-code-row">
+            <div style="min-width:0">
+              <div class="otp-code-val mono" id="p-otp-code">暂无新码</div>
+              <div class="muted" id="p-otp-meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px">短信 / 邮件自动提取</div>
+            </div>
+            <div style="display:flex;gap:4px;flex-shrink:0">
+              <button class="btn" id="p-otp-reveal" style="padding:4px 8px;font-size:11px" disabled>查看</button>
+              <button class="btn" id="p-otp-copy" style="padding:4px 8px;font-size:11px" disabled>复制</button>
+              <button class="btn primary" id="p-otp-paste" style="padding:4px 8px;font-size:11px" disabled>粘贴</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="nq-banner">
+            <div>
+              <div class="card-title" onclick="switchPopTab('sleep')" style="cursor:pointer">防休眠快控</div>
+              <div class="muted" id="sl-quick-txt">合盖防休眠状态未知</div>
+            </div>
+            <button class="btn" type="button" onclick="switchPopTab('sleep')" style="padding:3px 8px;font-size:11px">详细设置 ›</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane 2: Sleepless Full Controls -->
+      <div class="pop-pane" data-pop-pane="sleep" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">防休眠策略</div>
+          </div>
+          <div class="muted" id="sl-status-txt">合盖防休眠状态未知</div>
+          <div class="muted" id="sl-result" role="status" hidden></div>
+          <div class="sl-row sl-session-row">
+            <span class="sl-row-name">防休眠会话</span>
+            <button class="sleep-switch" id="sl-main-sw" aria-label="防休眠会话" disabled></button>
+          </div>
+          <div class="sl-pills">
+            <button class="sl-pill" data-min="30">30 分钟</button>
+            <button class="sl-pill" data-min="60">1 小时</button>
+            <button class="sl-pill" data-min="120">2 小时</button>
+            <button class="sl-pill" data-min="240">4 小时</button>
+            <button class="sl-pill" data-min="0">不限时</button>
+          </div>
+          <div class="sl-row">
+            <div><div class="sl-row-name">合盖防休眠</div><div class="sl-row-note" id="sl-lid-note">合盖防休眠状态未知</div></div>
+            <button class="sleep-switch" id="sl-lid-sw" aria-label="合盖防休眠" disabled></button>
+          </div>
+          <div class="sl-row">
+            <div><div class="sl-row-name">同时保持亮屏</div><div class="sl-row-note">下次开启会话时生效</div></div>
+            <button class="sleep-switch" id="sl-disp-sw" aria-label="同时保持亮屏" disabled></button>
+          </div>
+          <div class="sl-row">
+            <div><div class="sl-row-name" id="sl-floor-label">低电量自动关闭（当前未确认）</div><div class="sl-row-note">电池电量降至阈值时关闭</div></div>
+            <input class="sl-floor" id="sl-floor" type="range" min="10" max="60" step="5" value="20" aria-label="低电量自动关闭阈值" disabled />
+          </div>
+          <div class="sl-row">
+            <div><div class="sl-row-name">低电量模式自动关闭</div><div class="sl-row-note" id="sl-usage">今日 — 分钟 · 累计 — 小时</div></div>
+            <button class="sleep-switch" id="sl-lowpwr-sw" aria-label="低电量模式自动关闭" disabled></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane 3: Magpie Routing + Quick Jumps -->
+      <div class="pop-pane" id="p-route-pane" data-pop-pane="route" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">全 Agent 快捷切线</div>
+            <span class="muted mono" id="p-mode-tag">Magpie 路由</span>
+          </div>
+          <div class="mp-agent-list" id="p-provs">
+            <div class="muted" style="padding:8px 0">正在读取全部 Agent 线路…</div>
+          </div>
+          <div class="prof-strip" id="p-profiles"></div>
+          <div class="muted" id="p-route-result" role="status" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">直达工作区</div></div>
+          <div class="quick-nav-grid">
+            <button class="quick-nav-btn" type="button" onclick="nav('overview')"><img src="/assets/icons/cockpit.png" alt="" />运行总览</button>
+            <button class="quick-nav-btn" type="button" onclick="nav('fleet')"><img src="/assets/icons/wifi.png" alt="" />网络设备</button>
+            <button class="quick-nav-btn" type="button" onclick="nav('agents')"><img src="/assets/icons/hermes.png" alt="" />智能体</button>
+            <button class="quick-nav-btn" type="button" onclick="nav('automations')"><img src="/assets/icons/clock.png" alt="" />自动化</button>
+            <button class="quick-nav-btn" type="button" onclick="nav('projects')"><img src="/assets/icons/cockpit.png" alt="" />项目端口</button>
+            <button class="quick-nav-btn" type="button" onclick="nav('gw-logs')"><img src="/assets/icons/magpie.png" alt="" />请求记录</button>
+            <button class="quick-nav-btn route-check" type="button" onclick="nav('gw-verification')"><img src="/assets/icons/magpie.png" alt="" />路由核对</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pop-foot">
+      <button class="btn primary" onclick="postNative('open', '')">打开主窗口</button>
+      <button class="btn danger" onclick="postNative('quit')">彻底退出</button>
+    </div>
+    <div class="pop-status-bar" id="p-menu-result" role="status" hidden></div>
+  </div>
+  <script>
+    function switchPopTab(name) {
+      document.querySelectorAll('[data-pop-tab]').forEach(btn => {
+        const on = btn.dataset.popTab === name;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', String(on));
+      });
+      document.querySelectorAll('[data-pop-pane]').forEach(pane => {
+        pane.hidden = pane.dataset.popPane !== name;
+      });
+      if (name === 'route' && isPopoverActive() && !routingBusy) void refreshRouting(true);
+      if (name === 'quick' && isPopoverActive()) void refreshServices();
+    }
+    document.querySelectorAll('[data-pop-tab]').forEach(btn => {
+      btn.onclick = () => switchPopTab(btn.dataset.popTab);
+    });
+    let routingBusy = false;
+    let routingBackgroundRead = null;
+    let nextRevision = 0, routingRevision = 0, overviewRevision = 0;
+    let providerMarkup = '', profileMarkup = '';
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    function postNative(action, tab) {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.cockpit) {
+        window.webkit.messageHandlers.cockpit.postMessage({ action, tab: tab || '' });
+      } else if (action === 'open') {
+        window.open('/#' + (tab || 'overview'), '_blank');
+      } else if (action === 'quit') {
+        menuFeedback('请在 macOS 菜单栏使用彻底退出。');
+      }
+    }
+    function nav(tab) { postNative('open', tab); }
+    const v2OpRevisions = new Map();
+    const v2OpsChannel = typeof BroadcastChannel === 'function' ? (() => {
+      try { return new BroadcastChannel('fleet-v2-ops'); } catch { return null; }
+    })() : null;
+    v2OpsChannel?.addEventListener('message', event => {
+      const rec = event.data?.receipt;
+      if (!rec || typeof rec !== 'object') return;
+      if (rec.resource_key && Number.isInteger(rec.resource_revision)) {
+        v2OpRevisions.set(rec.resource_key, rec.resource_revision);
+      }
+      if (rec.domain === 'sleepless' || String(rec.action || '').startsWith('/api/sleepless/')) {
+        if (typeof receiveSleeplessEvent === 'function') {
+          return receiveSleeplessEvent(event.data.broadcast_id || rec.op_id);
+        }
+      }
+    });
+    function popoverOpMeta(url, body) {
+      const b = body && typeof body === 'object' ? body : {};
+      if (url.startsWith('/api/sleepless/') && url !== '/api/sleepless/clear-history') return { target: 'book', resourceKey: 'book:sleepless' };
+      if (url === '/api/night-quiet/apply') return { target: 'both', resourceKey: 'both:night-quiet' };
+      if (url === '/api/actions/fan-control') {
+        const host = String(b.host || 'both').toLowerCase();
+        return { target: host, resourceKey: `${host}:fan` };
+      }
+      if (url === '/api/magpie/switch-provider') return { target: 'gateway', resourceKey: `gateway:provider:${b.app_type || 'codex'}` };
+      if (url === '/api/magpie/profile/apply') return { target: 'gateway', resourceKey: 'gateway:profile' };
+      return null;
+    }
+    function apiPost(url, body, read = r => r.json(), signal) {
+      const meta = popoverOpMeta(url, body);
+      const headers = { 'Content-Type': 'application/json' };
+      if (meta) {
+        const opId = window.FleetV2Ops?.createOpId
+          ? window.FleetV2Ops.createOpId(meta.target)
+          : `${meta.target}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+        headers['X-V2-Operation'] = '1';
+        headers['X-Op-Id'] = opId;
+        headers['X-Op-Target'] = meta.target;
+        if (v2OpRevisions.has(meta.resourceKey)) {
+          headers['X-Expected-Revision'] = String(v2OpRevisions.get(meta.resourceKey));
+        }
+      }
+      return fetch(url, { method: 'POST', headers, body: JSON.stringify(body || {}), signal })
+        .then(read)
+        .then(receipt => {
+          if (meta && receipt?.operation && typeof receipt.operation === 'object') {
+            const op = receipt.operation;
+            if (op.resource_key && Number.isInteger(op.resource_revision)) {
+              v2OpRevisions.set(op.resource_key, op.resource_revision);
+            }
+            try {
+              const clean = window.FleetV2Ops?.sanitizeReceipt ? window.FleetV2Ops.sanitizeReceipt(op) : op;
+              v2OpsChannel?.postMessage({ broadcast_id: `${op.op_id}:${op.status}:${op.observed_at || Date.now()}`, source_window: 'popover', receipt: clean });
+            } catch {}
+          } else if (meta && Number.isInteger(receipt?.current_revision)) {
+            v2OpRevisions.set(meta.resourceKey, receipt.current_revision);
+          }
+          return receipt;
+        });
+    }
+    async function readRoutingReceipt(response) {
+      const receipt = await response.json().catch(() => null);
+      if (!response.ok) {
+        const failure = receipt?.ok === false ? receipt : {};
+        const detail = failure.error || failure.message || failure.reason;
+        return { ...failure, ok: false, error: [`HTTP ${response.status}`, detail].filter(Boolean).join(' · ') };
+      }
+      return typeof receipt?.ok === 'boolean' ? receipt : { ok: false, error: '未收到有效的操作回执' };
+    }
+    async function runRoutingAction(url, body, select) {
+      if (routingBusy) return;
+      routingBusy = true;
+      routingRevision = ++nextRevision;
+      const controls = document.querySelectorAll('[data-sw-app], [data-ap-prof]');
+      controls.forEach(control => { control.disabled = true; });
+      const feedback = document.getElementById('p-route-result');
+      feedback.hidden = false;
+      feedback.textContent = select ? '正在切换供应商…' : '正在应用方案…';
+      try {
+        const receipt = await apiPost(url, body, readRoutingReceipt).catch(() => ({ ok: false, error: '连接中断，未收到操作回执' }));
+        const applied = Array.isArray(receipt.applied) ? receipt.applied.length : 0;
+        const failed = Array.isArray(receipt.failed) ? receipt.failed.length : 0;
+        const complete = receipt.ok && !failed;
+        let message;
+        if (select) {
+          if (complete) select.dataset.confirmed = body.provider_id;
+          else select.value = select.dataset.confirmed;
+          message = complete ? '已切换供应商' : '供应商切换未确认';
+        } else {
+          message = complete ? '方案已应用' : applied && failed ? '方案部分生效' : '方案应用失败';
+          if (applied || failed) message += `，完成 ${applied} 项，失败 ${failed} 项`;
+        }
+        const detail = receipt.error || receipt.message || receipt.reason;
+        feedback.textContent = !complete && detail ? `${message} · ${detail}` : message;
+        if ((complete || applied || failed) && !await refreshRouting()) feedback.textContent += ' · 路由状态刷新不完整';
+      } finally {
+        routingBusy = false;
+        document.querySelectorAll('[data-sw-app], [data-ap-prof]').forEach(control => { control.disabled = false; });
+      }
+    }
+    function renderProvs(provs) {
+      const iconMap = {
+        codex: '/assets/icons/codex.png',
+        claude: '/assets/icons/claude.png',
+        hermes: '/assets/icons/hermes.png',
+        workbuddy: '/assets/icons/workbuddy.png',
+      };
+      const labelMap = { codex: 'Codex', claude: 'Claude', hermes: 'Hermes', workbuddy: 'WorkBuddy' };
+      const order = ['codex', 'claude', 'hermes', 'workbuddy'];
+      const apps = order.filter(a => provs.some(p => p.app_type === a));
+      const markup = apps.map(app => {
+        const list = provs.filter(p => p.app_type === app);
+        return `
+          <div class="mp-ag-row">
+            <div class="mp-ag-left">
+              <img src="${iconMap[app] || '/assets/icons/magpie.png'}" alt="" onerror="this.style.display='none'" />
+              <span class="mp-ag-name">${labelMap[app] || app}</span>
+            </div>
+            <select class="mp-ag-sel" data-sw-app="${app}" aria-label="切换 ${labelMap[app]} 供应商">
+              ${list.some(p => p.is_current) ? '' : '<option value="" selected disabled>未选择供应商</option>'}
+              ${list.map(p => `<option value="${esc(p.id)}" ${p.is_current ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }).join('') || '<div class="muted">暂无供应商</div>';
+      if (markup === providerMarkup) return;
+      providerMarkup = markup;
+      document.getElementById('p-provs').innerHTML = markup;
+      document.querySelectorAll('[data-sw-app]').forEach(sel => {
+        sel.dataset.confirmed = sel.value;
+        sel.onchange = () => runRoutingAction('/api/magpie/switch-provider', { app_type: sel.dataset.swApp, provider_id: sel.value }, sel);
+      });
+    }
+    function renderProfiles(config) {
+      const markup = `<span class="muted">方案</span>` + config.profiles.map(pr => `
+        <button class="prof-btn ${pr.id === config.active_profile ? 'active' : ''}" data-ap-prof="${esc(pr.id)}" aria-pressed="${pr.id === config.active_profile}">${esc(pr.name)}</button>
+      `).join('');
+      if (markup === profileMarkup) return;
+      profileMarkup = markup;
+      document.getElementById('p-profiles').innerHTML = markup;
+      document.querySelectorAll('[data-ap-prof]').forEach(btn => {
+        btn.onclick = () => runRoutingAction('/api/magpie/profile/apply', { id: btn.dataset.apProf });
+      });
+    }
+    function routingInteraction() {
+      return document.activeElement?.matches('[data-sw-app]') || document.querySelector?.('[data-ap-prof]:active');
+    }
+    function refreshRouting(background = false) {
+      if (background && routingBackgroundRead) return routingBackgroundRead;
+      const revision = ++nextRevision;
+      const signal = globalThis.AbortSignal?.timeout?.(15000);
+      const read = url => fetch(url, { signal }).then(r => r.ok ? r.json() : null).catch(() => null);
+      const task = (async () => {
+        const [ccs, mp] = await Promise.all([read('/api/magpie'), read('/api/magpie/state')]);
+        if (revision < routingRevision || background && (routingBusy || routingInteraction())) return false;
+        routingRevision = revision;
+        const hasProviders = ccs?.ok === true && Array.isArray(ccs.providers);
+        const hasProfiles = mp?.ok === true && Array.isArray(mp.config?.profiles);
+        if (hasProviders) renderProvs(ccs.providers);
+        if (hasProfiles) renderProfiles(mp.config);
+        return hasProviders && hasProfiles;
+      })();
+      if (background) {
+        routingBackgroundRead = task;
+        task.then(() => { if (routingBackgroundRead === task) routingBackgroundRead = null; },
+                  () => { if (routingBackgroundRead === task) routingBackgroundRead = null; });
+      }
+      return task;
+    }
+    let sleeplessState = null, sleeplessBusy = false, sleeplessRevision = 0, sleeplessRead = 0;
+    let lastSleeplessEvent = null;
+    const sleeplessEvent = 'fleet-sleepless-changed';
+    const sleeplessChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('fleet-sleepless') : null;
+    function renderSleepless(sl) {
+      if (sleeplessState?.lid_restore_pending && sl && !sl.lid_restore_pending) {
+        const feedback = document.getElementById('sl-result');
+        feedback.textContent = '';
+        feedback.hidden = true;
+      }
+      sleeplessState = sl;
+      const main = document.getElementById('sl-main-sw');
+      const isAwakeOn = Boolean(sl?.active || sl?.power?.sleep_disabled);
+      main.title = sl?.lid_restore_pending && !sl.active ? '重试恢复合盖设置' : isAwakeOn ? '关闭防休眠' : '开启防休眠会话';
+      main.classList.toggle('on', isAwakeOn);
+      main.setAttribute('aria-pressed', String(isAwakeOn));
+      main.disabled = sleeplessBusy || typeof sl?.active !== 'boolean' || typeof sl?.power?.sleep_disabled !== 'boolean';
+      for (const [id, value] of [
+        ['sl-lid-sw', sl?.power?.sleep_disabled], ['sl-disp-sw', sl?.prefs?.keep_display],
+        ['sl-lowpwr-sw', sl?.prefs?.auto_off_low_power],
+      ]) {
+        const sw = document.getElementById(id);
+        sw.classList.toggle('on', value === true);
+        sw.setAttribute('aria-pressed', String(value === true));
+        sw.disabled = sleeplessBusy || typeof value !== 'boolean';
+      }
+      document.querySelectorAll('.sl-pill').forEach(button => {
+        const selected = Boolean(sl?.active && Number(button.dataset.min) === (sl.planned_minutes || 0));
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+        button.disabled = sleeplessBusy || typeof sl?.active !== 'boolean';
+      });
+      const floor = sl?.prefs?.battery_floor_pct;
+      const range = document.getElementById('sl-floor');
+      if (Number.isFinite(floor) && !range.matches?.(':active')) range.value = String(floor);
+      range.disabled = sleeplessBusy || !Number.isFinite(floor);
+      document.getElementById('sl-floor-label').textContent =
+        `低电量自动关闭（当前 ${Number.isFinite(floor) ? floor + '%' : '未确认'}）`;
+      document.getElementById('sl-lid-note').textContent = sl?.lid_label || '合盖防休眠状态未知';
+      document.getElementById('sl-usage').textContent =
+        `今日 ${sl?.stats?.today_minutes ?? '—'} 分钟 · 累计 ${sl?.stats?.total_hours ?? '—'} 小时`;
+      const label = sl?.mode_label || '合盖防休眠状态未知';
+      document.getElementById('sl-status-txt').textContent = label;
+      const quickTxt = document.getElementById('sl-quick-txt');
+      if (quickTxt) quickTxt.textContent = label;
+    }
+    let popoverVisible = window.__FLEET_POPOVER_INITIAL_HIDDEN__ ? false : !document.hidden;
+    let pollTimer = null;
+    let refreshInFlight = null;
+    let sleeplessInFlight = null;
+    let sleeplessDirty = false;
+    function isPopoverActive() {
+      return Boolean(popoverVisible && !document.hidden);
+    }
+    async function refreshSleepless() {
+      if (!isPopoverActive() || sleeplessBusy) return;
+      if (sleeplessInFlight) return sleeplessInFlight;
+      const revision = sleeplessRevision;
+      const read = ++sleeplessRead;
+      const signal = typeof AbortSignal === 'undefined' ? undefined : AbortSignal.timeout?.(2500);
+      sleeplessInFlight = (async () => {
+        try {
+          const sl = await fetch('/api/sleepless', { cache: 'no-store', signal })
+            .then(r => r.ok ? r.json() : null).catch(() => null);
+          if (!sleeplessBusy && revision === sleeplessRevision && read === sleeplessRead) {
+            renderSleepless(sl?.ok ? sl : null);
+          }
+        } finally {
+          sleeplessInFlight = null;
+        }
+      })();
+      return sleeplessInFlight;
+    }
+    function receiveSleeplessEvent(id) {
+      if (typeof id !== 'string' || lastSleeplessEvent === id) return;
+      lastSleeplessEvent = id;
+      if (!isPopoverActive()) {
+        sleeplessDirty = true;
+        return;
+      }
+      return refreshSleepless();
+    }
+    sleeplessChannel?.addEventListener('message', event => {
+      if (event.data === 'changed') {
+        if (!isPopoverActive()) {
+          sleeplessDirty = true;
+          return;
+        }
+        return refreshSleepless();
+      }
+      if (event.data?.type === sleeplessEvent) return receiveSleeplessEvent(event.data.id);
+    });
+    window.addEventListener(sleeplessEvent, event => receiveSleeplessEvent(event.detail));
+
+    function notifySleeplessChange() {
+      const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+      sleeplessChannel?.postMessage({ type: sleeplessEvent, id });
+      window.webkit?.messageHandlers?.cockpit?.postMessage({ action: sleeplessEvent, id });
+    }
+    async function sleeplessAction(action, body) {
+      if (sleeplessBusy) return;
+      sleeplessBusy = true;
+      renderSleepless(sleeplessState);
+      const feedback = document.getElementById('sl-result');
+      feedback.textContent = '正在执行…';
+      feedback.hidden = false;
+      let latest = null;
+      let message = '';
+      try {
+        const signal = typeof AbortSignal === 'undefined' ? undefined : AbortSignal.timeout?.(12000);
+        const res = await apiPost('/api/sleepless/' + action, body, readRoutingReceipt, signal);
+        latest = res.status || (res.prefs ? res : null);
+        const unconfirmed = res.ok && typeof body?.prevent_lid_sleep === 'boolean' && latest?.power?.sleep_disabled !== body.prevent_lid_sleep;
+        const opStatus = res.operation?.status;
+        if (opStatus === 'unknown' || opStatus === 'observed_match') {
+          message = res.operation.message || (opStatus === 'observed_match' ? '当前状态符合预期（无原命令因果证明）' : '防休眠结果待核验');
+        } else if (opStatus === 'rejected') {
+          message = res.operation.message || res.error || '防休眠操作被拒绝';
+        } else {
+          message = res.error || res.warning || (unconfirmed ? 'macOS 尚未确认合盖防休眠状态' : res.ok ? '' : '防休眠操作失败');
+        }
+        if (res.ok) notifySleeplessChange();
+      } catch {
+        message = '未收到防休眠操作回执';
+      } finally {
+        sleeplessBusy = false;
+        sleeplessRevision++;
+        renderSleepless(latest);
+        feedback.textContent = message;
+        feedback.hidden = !message;
+        if (!latest) refreshSleepless();
+      }
+    }
+    function renderStockAndCost(ov) {
+      const alerts = ov?.alerts_count;
+      const cost = ov?.observed_cost_usd;
+      const hasAlerts = Number.isInteger(alerts) && alerts >= 0;
+      const hasCost = Number.isFinite(cost);
+      const elA = document.getElementById('p-alerts');
+      if (elA) elA.textContent = hasAlerts ? (alerts === 0 ? '正常' : `${alerts} 项`) : '—';
+      document.getElementById('p-cost').textContent = hasCost ? `$${cost.toFixed(2)}` : '—';
+    }
+    let currentNightQuiet = null;
+    let currentOtpCode = '';
+    let otpHasLatest = false;
+    let revealedOtpMeta = null;
+    let otpClearTimer = null;
+    let otpReadSeq = 0;
+    let otpAbort = null;
+    let lastFeedbackSensitive = false;
+    const OTP_CLEAR_MS = 20000;
+    function updateOtpUi() {
+      const codeEl = document.getElementById('p-otp-code');
+      const metaEl = document.getElementById('p-otp-meta');
+      const revealBtn = document.getElementById('p-otp-reveal');
+      const copyBtn = document.getElementById('p-otp-copy');
+      const pasteBtn = document.getElementById('p-otp-paste');
+      if (codeEl) codeEl.textContent = currentOtpCode || (otpHasLatest ? '已就绪（点击查看）' : '暂无新码');
+      if (metaEl) {
+        if (currentOtpCode && revealedOtpMeta) {
+          metaEl.textContent = `${revealedOtpMeta.source_label || ''} · ${revealedOtpMeta.brand || ''}`.replace(/^\s*·\s*|\s*·\s*$/g, '') || '已临时读取最新验证码';
+        } else {
+          metaEl.textContent = otpHasLatest ? '已捕获新验证码（点击查看或复制）' : '收到短信/邮件验证码后自动提取';
+        }
+      }
+      if (revealBtn) revealBtn.disabled = !otpHasLatest;
+      if (copyBtn) copyBtn.disabled = !otpHasLatest;
+      if (pasteBtn) pasteBtn.disabled = !otpHasLatest;
+    }
+    function clearOtpSecret(resetFeedback = false) {
+      otpReadSeq += 1;
+      if (otpAbort) {
+        try { otpAbort.abort(); } catch {}
+        otpAbort = null;
+      }
+      if (otpClearTimer && typeof clearTimeout === 'function') {
+        clearTimeout(otpClearTimer);
+      }
+      otpClearTimer = null;
+      currentOtpCode = '';
+      revealedOtpMeta = null;
+      updateOtpUi();
+      if (resetFeedback && lastFeedbackSensitive) {
+        const label = document.getElementById('p-menu-result');
+        if (label) {
+          label.textContent = '';
+          label.hidden = true;
+        }
+        lastFeedbackSensitive = false;
+      }
+    }
+    function scheduleOtpClear() {
+      if (otpClearTimer && typeof clearTimeout === 'function') clearTimeout(otpClearTimer);
+      if (typeof setTimeout === 'function') {
+        otpClearTimer = setTimeout(() => clearOtpSecret(true), OTP_CLEAR_MS);
+      }
+    }
+    async function readOtpCodeOnIntent() {
+      if (!isPopoverActive() || !otpHasLatest) return '';
+      const reqSeq = ++otpReadSeq;
+      if (otpAbort) {
+        try { otpAbort.abort(); } catch {}
+      }
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      otpAbort = ctrl;
+      try {
+        const signal = ctrl ? ctrl.signal : (typeof AbortSignal === 'undefined' ? undefined : AbortSignal.timeout?.(5000));
+        const st = await fetch('/api/otp/status', { cache: 'no-store', signal })
+          .then(r => r.ok ? r.json() : null).catch(() => null);
+        if (reqSeq !== otpReadSeq || !isPopoverActive()) {
+          return '';
+        }
+        const code = st?.ok && st.latest && typeof st.latest.code === 'string' ? st.latest.code : '';
+        currentOtpCode = code;
+        revealedOtpMeta = code ? {
+          brand: st.latest.brand || '',
+          source_label: st.latest.source_label || '',
+        } : null;
+        if (code) scheduleOtpClear();
+        return code;
+      } catch {
+        return '';
+      } finally {
+        if (otpAbort === ctrl) otpAbort = null;
+      }
+    }
+    let lastServicesRead = 0, servicesSample = null, servicesRead = null;
+    async function refreshServices(force = false) {
+      const routes = window.FleetV2Routes;
+      const el = document.getElementById('p-services');
+      if (!routes || !el || !isPopoverActive() || el.closest?.('[data-pop-pane]')?.hidden || servicesRead) return;
+      if (force || Date.now() - lastServicesRead > 60000) {
+        const controller = new AbortController();
+        servicesRead = controller;
+        const timer = setTimeout(() => controller.abort(), 5500);
+        try {
+          const response = await fetch(routes.workbenchUrl, { cache: 'no-store', signal: controller.signal });
+          const sample = routes.parseWorkbench(response.ok && await response.json());
+          if (servicesRead !== controller) return;
+          if (sample.checked_at < servicesSample?.checked_at && servicesSample.checked_at <= Date.now() / 1000 + 30) {
+            throw new Error('采样时间倒退');
+          }
+          servicesSample = sample;
+        } catch {
+          if (servicesRead === controller) servicesSample = null;
+        } finally {
+          clearTimeout(timer);
+          if (servicesRead === controller) {
+            servicesRead = null;
+            lastServicesRead = Date.now();
+          }
+        }
+      }
+      if (!isPopoverActive()) return;
+      const rows = routes.workbenchRows(servicesSample);
+      const result = routes.workbenchSummary(rows);
+      el.textContent = result.label;
+      el.dataset.tone = result.tone;
+      const checked = new Date(servicesSample?.checked_at * 1000);
+      el.title = result.missing ? '待核验' : `共 ${rows.length} 项，${checked.toLocaleTimeString('zh-CN', { hour12: false })} 采样`;
+    }
+
+    let nightQuietBusy = false;
+    function renderEnhancedSummary(ov) {
+      const known = ov?.ok === true;
+      ov = known ? ov : {};
+      const stamp = /^\d{4}-\d\d-\d\dT(\d\d:\d\d:\d\d)/.exec(ov.overview_at || ov.ts || '');
+      document.getElementById('p-health').textContent = !known ? '读取失败'
+        : Number.isFinite(ov.health_score) ? `健康 ${ov.health_score} 分` : stamp ? `更新 ${stamp[1]}` : '待采样';
+      const setBar = (barId, valId, pct) => {
+        const b = document.getElementById(barId);
+        const v = document.getElementById(valId);
+        if (b?.style) {
+          const w = Number.isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0;
+          b.style.width = `${w}%`;
+          b.classList.toggle('warn', w >= 75 && w < 88);
+          b.classList.toggle('hot', w >= 88);
+        }
+        if (v) v.textContent = Number.isFinite(pct) ? `${Math.round(pct)}%` : '--%';
+      };
+      setBar('p-book-cpu-bar', 'p-book-cpu-v', ov.book_cpu);
+      setBar('p-book-mem-bar', 'p-book-mem-v', ov.book_mem);
+      setBar('p-mini-cpu-bar', 'p-mini-cpu-v', ov.mini_online ? ov.mini_cpu : NaN);
+      setBar('p-mini-mem-bar', 'p-mini-mem-v', ov.mini_online ? ov.mini_mem : NaN);
+      const bDot = document.getElementById('p-book-dot');
+      if (bDot) bDot.classList.toggle('pending', !Number.isFinite(ov.book_cpu));
+      const mDot = document.getElementById('p-mini-dot');
+      if (mDot) {
+        mDot.classList.toggle('off', ov.mini_online === false);
+        mDot.classList.toggle('pending', typeof ov.mini_online !== 'boolean');
+      }
+      const fmtK = k => !Number.isFinite(k) ? '--' : (k >= 1024 ? `${(k/1024).toFixed(1)}M` : `${Math.round(k)}K`);
+      const bNet = document.getElementById('p-book-net');
+      if (bNet) bNet.textContent = `↓${fmtK(ov.net_in_kbps)} ↑${fmtK(ov.net_out_kbps)}`;
+      const bFan = document.getElementById('p-book-fan');
+      if (bFan) {
+        bFan.textContent = Number.isFinite(ov.book_fan_pct) ? `风扇 ${Math.round(ov.book_fan_pct)}%` :
+          Number.isFinite(ov.book_fan_rpm) ? `${Math.round(ov.book_fan_rpm)} RPM` : '风扇 —';
+        bFan.title = Number.isFinite(ov.book_fan_rpm) ? `${ov.book_fan_rpm} RPM` : '';
+      }
+      const bTemp = document.getElementById('p-book-temp');
+      if (bTemp) bTemp.textContent = Number.isFinite(ov.book_temp) ? `${Math.round(ov.book_temp)}°C` : '--°C';
+      const mTemp = document.getElementById('p-mini-temp');
+      if (mTemp) mTemp.textContent = ov.mini_online && Number.isFinite(ov.mini_temp) ? `${Math.round(ov.mini_temp)}°C` : (ov.mini_online === false ? '离线' : '--°C');
+      const mFan = document.getElementById('p-mini-fan');
+      if (mFan) {
+        mFan.textContent = ov.mini_online !== true ? '风扇 —' :
+          Number.isFinite(ov.mini_fan_pct) ? `风扇 ${Math.round(ov.mini_fan_pct)}%` :
+          Number.isFinite(ov.mini_fan_rpm) ? `${Math.round(ov.mini_fan_rpm)} RPM` : '风扇 —';
+        mFan.title = ov.mini_online && Number.isFinite(ov.mini_fan_rpm) ? `${ov.mini_fan_rpm} RPM` : '';
+      }
+      const alertStrip = document.getElementById('p-alert-strip');
+      const alertText = document.getElementById('p-alert-text');
+      if (alertStrip && alertText) {
+        const cnt = Number(ov.alerts_count || 0);
+        alertStrip.hidden = cnt <= 0;
+        if (cnt > 0) alertText.textContent = `${cnt} 项待关注 · ${ov.top_alert || '点击查看详情'}`;
+      }
+      const nq = ov.night_quiet || {};
+      currentNightQuiet = typeof nq.enabled === 'boolean' ? nq : null;
+      const nqSw = document.getElementById('p-nq-sw');
+      if (nqSw) {
+        nqSw.disabled = nightQuietBusy || !currentNightQuiet;
+        nqSw.classList.toggle('on', Boolean(nq.enabled));
+        nqSw.setAttribute('aria-pressed', String(Boolean(nq.enabled)));
+      }
+      const nqSub = document.getElementById('p-nq-sub');
+      if (nqSub) nqSub.textContent = !currentNightQuiet ? '静音设置待核验' : nq.enabled ? '静音设置已打开' : '静音设置已关闭';
+      const nqTags = document.getElementById('p-nq-tags');
+      if (nqTags) {
+        const limits = [
+          ['Book 风扇', nq.control_book ? nq.book_fan_max_pct : null, '%'],
+          ['AI', nq.max_ai_concurrency, ' 路'],
+          ['Agent', nq.max_agent_workers, ' 路'],
+          ['回测', nq.max_quant_workers, ' 路'],
+        ];
+        nqTags.innerHTML = limits.filter(([, n]) => Number.isFinite(n)).map(([label, n, unit]) =>
+          `<span class="nq-tag">${label} ≤${n}${unit}</span>`).join('');
+        nqTags.hidden = !currentNightQuiet || !nqTags.innerHTML;
+      }
+      const otp = ov.otp || {};
+      const otpState = document.getElementById('p-otp-state');
+      const otpTake = document.getElementById('p-otp-takeover-btn');
+      if (otpState) otpState.textContent = otp.legacy_conflict ? '旧版冲突' : otp.enabled === true ? (Number.isInteger(otp.captured_today) ? `今日 ${otp.captured_today} 条` : '监听中') : otp.enabled === false ? '已暂停' : '待核验';
+      if (otpTake) otpTake.hidden = !otp.legacy_conflict;
+      otpHasLatest = Boolean(otp.has_latest);
+      if (!otpHasLatest) {
+        clearOtpSecret(false);
+      } else {
+        updateOtpUi();
+      }
+    }
+    async function refreshAll(background = true) {
+      if (!isPopoverActive()) return false;
+      if (refreshInFlight) return refreshInFlight;
+      const sample = ++nextRevision;
+      void refreshServices(!background);
+      refreshInFlight = (async () => {
+        refreshSleepless();
+        try {
+          const [ov, routing] = await Promise.all([
+            fetch('/api/menubar-summary', { signal: globalThis.AbortSignal?.timeout?.(10000) }).then(r => r.ok ? r.json() : null).catch(() => null).then(ov => {
+              if (sample < overviewRevision) return null;
+              overviewRevision = sample;
+              if (ov?.ok === false) ov = null;
+              renderStockAndCost(ov);
+              renderEnhancedSummary(ov);
+              return ov;
+            }),
+            document.getElementById('p-route-pane')?.hidden || routingBusy || background && routingInteraction() ? null : refreshRouting(background),
+          ]);
+          if (!ov || sample !== overviewRevision) return false;
+          return routing !== false;
+        } catch { return false; }
+        finally { refreshInFlight = null; }
+      })();
+      return refreshInFlight;
+    }
+    function menuFeedback(text, sensitive = false) {
+      const label = document.getElementById('p-menu-result');
+      label.hidden = false;
+      label.textContent = text;
+      lastFeedbackSensitive = Boolean(sensitive);
+    }
+    async function refreshMenu() {
+      const button = document.getElementById('btn-menu-refresh');
+      if (button.disabled) return;
+      button.disabled = true;
+      menuFeedback('正在刷新…');
+      try {
+        menuFeedback(await refreshAll(false) ? '菜单栏数据已刷新' : '部分数据未刷新，请重试');
+      } finally {
+        button.disabled = false;
+      }
+    }
+    document.getElementById('sl-main-sw').onclick = () => {
+      if (!sleeplessState) return;
+      if (sleeplessState.active || sleeplessState.lid_restore_pending || sleeplessState.power?.sleep_disabled) {
+        const force = Boolean(sleeplessState.power?.sleep_disabled && !sleeplessState.lid_pmset_applied);
+        return sleeplessAction('disable', force ? { reason: '菜单栏关闭', force_lid: true } : { reason: '菜单栏关闭' });
+      }
+      return sleeplessAction('enable', {
+        duration_minutes: sleeplessState.prefs?.default_duration_min ?? 120, prevent_lid_sleep: true, source: 'menubar',
+      });
+    };
+    document.querySelectorAll('.sl-pill').forEach(b => {
+      b.onclick = async () => {
+        const m = Number(b.dataset.min);
+        await sleeplessAction('enable', { duration_minutes: m || null, source: 'menubar' });
+      };
+    });
+    document.getElementById('sl-lid-sw').onclick = () => {
+      const sl = sleeplessState;
+      const current = sl?.power?.sleep_disabled;
+      if (typeof current !== 'boolean') return;
+      if (current && !sl.lid_pmset_applied) {
+        return sleeplessAction('disable', { reason: '菜单栏关闭合盖防休眠', force_lid: true });
+      }
+      if (!current && !sl.active) {
+        return sleeplessAction('enable', {
+          duration_minutes: sl.prefs?.default_duration_min ?? 120, prevent_lid_sleep: true, source: 'menubar',
+        });
+      }
+      return sleeplessAction('prefs', { prevent_lid_sleep: !current });
+    };
+    document.getElementById('sl-disp-sw').onclick = () => {
+      if (sleeplessState?.prefs) return sleeplessAction('prefs', { keep_display: !sleeplessState.prefs.keep_display });
+    };
+    document.getElementById('sl-lowpwr-sw').onclick = () => {
+      if (sleeplessState?.prefs) return sleeplessAction('prefs', { auto_off_low_power: !sleeplessState.prefs.auto_off_low_power });
+    };
+    document.getElementById('sl-floor').onchange = event =>
+      sleeplessAction('prefs', { battery_floor_pct: Number(event.target.value) });
+    document.getElementById('p-nq-sw').onclick = async () => {
+      const sw = document.getElementById('p-nq-sw');
+      if (sw.disabled || nightQuietBusy || !currentNightQuiet) return;
+      nightQuietBusy = true;
+      sw.disabled = true;
+      const nextOn = !Boolean(currentNightQuiet?.enabled);
+      menuFeedback(nextOn ? '正在开启双机夜间静音…' : '正在关闭夜间静音…');
+      try {
+        const res = await apiPost('/api/night-quiet/apply', { enabled: nextOn }, readRoutingReceipt);
+        menuFeedback(res.ok ? (nextOn ? '已开启双机夜间静音模式' : '已恢复双机正常风扇与并发') : (res.error || '夜间静音切换失败'));
+        await refreshAll(false);
+      } finally {
+        nightQuietBusy = false;
+        sw.disabled = !currentNightQuiet;
+      }
+    };
+    document.querySelectorAll('[data-pop-fan-both]').forEach(btn => {
+      btn.onclick = async () => {
+        const action = btn.dataset.popFanBoth;
+        btn.disabled = true;
+        menuFeedback('正在执行双机风扇切换…');
+        try {
+          const res = await apiPost('/api/actions/fan-control', { host: 'both', action }, readRoutingReceipt);
+          const label = action === 'auto_curve' ? '已开启双机全自动温控' : action === 'full_speed' ? '已开启双机全速散热' : '已切回双机系统自动';
+          menuFeedback(res.ok ? label : (res.error || res.message || '风扇切换未确认'));
+          await refreshAll(false);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+    });
+    const otpRevealBtn = document.getElementById('p-otp-reveal');
+    if (otpRevealBtn) {
+      otpRevealBtn.onclick = async () => {
+        const code = await readOtpCodeOnIntent();
+        if (!isPopoverActive()) return;
+        if (!code) {
+          menuFeedback('暂未读取到验证码', true);
+          return;
+        }
+        updateOtpUi();
+        menuFeedback('验证码已临时展示，隐藏或 20 秒后自动清除', true);
+      };
+    }
+    document.getElementById('p-otp-copy').onclick = async () => {
+      const code = currentOtpCode || await readOtpCodeOnIntent();
+      if (!isPopoverActive()) return;
+      if (!code) {
+        menuFeedback('暂未读取到验证码', true);
+        return;
+      }
+      const res = await apiPost('/api/otp/copy', { code, paste: false }, readRoutingReceipt);
+      menuFeedback(res.ok ? '已复制验证码（隐藏或超时后清除）' : '复制失败', true);
+      scheduleOtpClear();
+    };
+    document.getElementById('p-otp-paste').onclick = async () => {
+      const code = currentOtpCode || await readOtpCodeOnIntent();
+      if (!isPopoverActive()) return;
+      if (!code) {
+        menuFeedback('暂未读取到验证码', true);
+        return;
+      }
+      const res = await apiPost('/api/otp/copy', { code, paste: true }, readRoutingReceipt);
+      menuFeedback(res.ok ? '已粘贴验证码（隐藏或超时后清除）' : '粘贴失败', true);
+      scheduleOtpClear();
+    };
+    document.getElementById('p-otp-takeover-btn').onclick = async () => {
+      const res = await apiPost('/api/otp/takeover', {}, readRoutingReceipt);
+      menuFeedback(res.ok ? '已停用旧 MessAuto 并由中控台接管' : '接管失败');
+      await refreshAll(false);
+    };
+    function pollTick() {
+      if (!isPopoverActive()) return false;
+      return refreshAll(true);
+    }
+    function setPopoverVisible(visible, opts = {}) {
+      const wasActive = isPopoverActive();
+      popoverVisible = Boolean(visible);
+      const nowActive = isPopoverActive();
+      if (!nowActive) {
+        servicesRead?.abort();
+        servicesRead = null;
+        servicesSample = null;
+        lastServicesRead = 0;
+        if (pollTimer && typeof clearInterval === 'function') {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+        clearOtpSecret(true);
+        return false;
+      }
+      if (!pollTimer) pollTimer = setInterval(pollTick, 5000);
+      if (!wasActive || opts.force || sleeplessDirty) {
+        sleeplessDirty = false;
+        return refreshAll(false);
+      }
+      return refreshInFlight || false;
+    }
+    window.setPopoverVisible = setPopoverVisible;
+    window.handlePopoverWake = () => (isPopoverActive() ? refreshAll(false) : false);
+    window.clearOtpSecret = clearOtpSecret;
+    if (typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', () => {
+        setPopoverVisible(!document.hidden);
+      });
+    }
+    if (isPopoverActive()) {
+      refreshAll();
+      pollTimer = setInterval(pollTick, 5000);
+    }
+  </script>
+</body>
+</html>
